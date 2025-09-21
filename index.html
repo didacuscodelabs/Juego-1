@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Piedra, Papel o Tijera - Futurista</title>
+<style>
+  body {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+  h1 { margin-top: 40px; text-align:center; letter-spacing:2px; font-size:2em; }
+  .game-container {
+    margin-top: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    background: rgba(255,255,255,0.05);
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 0 30px rgba(0,255,255,0.3);
+    backdrop-filter: blur(10px);
+  }
+  .choices {
+    display: flex;
+    gap: 20px;
+  }
+  button.choice-btn {
+    background: rgba(0,255,255,0.1);
+    border: 2px solid #0ff;
+    border-radius: 15px;
+    padding: 15px 25px;
+    font-size: 1.2em;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  button.choice-btn:hover {
+    background: rgba(0,255,255,0.3);
+    transform: scale(1.1);
+  }
+  .results {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 1.2em;
+  }
+  .scoreboard {
+    display: flex;
+    justify-content: space-around;
+    width: 300px;
+    margin-top: 20px;
+    font-size: 1.2em;
+  }
+  select {
+    margin-top: 15px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    border: none;
+    font-size: 1em;
+  }
+</style>
+</head>
+<body>
+
+<h1>🛸 Piedra, Papel o Tijera Futurista</h1>
+
+<div class="game-container">
+  <div>
+    <label for="difficulty">Selecciona dificultad:</label>
+    <select id="difficulty">
+      <option value="easy">Fácil</option>
+      <option value="medium">Media</option>
+      <option value="hard">Difícil</option>
+    </select>
+  </div>
+
+  <div class="choices">
+    <button class="choice-btn" data-choice="1">🥌 Piedra</button>
+    <button class="choice-btn" data-choice="2">📃 Papel</button>
+    <button class="choice-btn" data-choice="3">✄ Tijera</button>
+  </div>
+
+  <div class="results" id="results"></div>
+  <div class="scoreboard">
+    <div>Jugador: <span id="playerScore">0</span></div>
+    <div>PC: <span id="pcScore">0</span></div>
+  </div>
+</div>
+
+<script>
+  let playerScore = 0;
+  let pcScore = 0;
+
+  const choices = ['🥌 Piedra','📃 Papel','✄ Tijera'];
+
+  function getPCChoice(difficulty) {
+    let pc;
+    switch(difficulty) {
+      case 'easy':
+        pc = Math.floor(Math.random() * 3) + 1;
+        break;
+      case 'medium':
+        pc = Math.floor(Math.random() * 2) + 1; // Sesgo para "menos ganar pc"
+        break;
+      case 'hard':
+        pc = Math.floor(Math.random() * 3) + 1; // Podrías añadir lógica para “inteligente”
+        break;
+    }
+    return pc;
+  }
+
+  function decideWinner(player, pc) {
+    if(player === pc) return 'Empate';
+    if((player - pc + 3) % 3 === 1) return 'Ganaste';
+    return 'Perdiste';
+  }
+
+  const resultDiv = document.getElementById('results');
+  const playerScoreSpan = document.getElementById('playerScore');
+  const pcScoreSpan = document.getElementById('pcScore');
+  const difficultySelect = document.getElementById('difficulty');
+
+  document.querySelectorAll('.choice-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const playerChoice = parseInt(btn.dataset.choice);
+      const pcChoice = getPCChoice(difficultySelect.value);
+      const result = decideWinner(playerChoice, pcChoice);
+
+      if(result === 'Ganaste') playerScore++;
+      else if(result === 'Perdiste') pcScore++;
+
+      resultDiv.innerHTML = `
+        Tu eliges: ${choices[playerChoice-1]} <br>
+        PC elige: ${choices[pcChoice-1]} <br>
+        <strong>${result}</strong>
+      `;
+      playerScoreSpan.textContent = playerScore;
+      pcScoreSpan.textContent = pcScore;
+    });
+  });
+</script>
+
+</body>
+</html>
